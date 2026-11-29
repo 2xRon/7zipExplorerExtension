@@ -44,7 +44,6 @@
         AppListEntry="none" />
 
       <Extensions>
-        <!-- COM Server: hosts the 7ZipMenu.dll in a surrogate process -->
         <com:Extension Category="windows.comServer">
           <com:ComServer>
             <com:SurrogateServer DisplayName="7-Zip Context Menu Handler">
@@ -56,7 +55,6 @@
           </com:ComServer>
         </com:Extension>
 
-        <!-- File Explorer Context Menus -->
         <desktop4:Extension Category="windows.fileExplorerContextMenus">
           <desktop4:FileExplorerContextMenus>
             <desktop5:ItemType Type="*">

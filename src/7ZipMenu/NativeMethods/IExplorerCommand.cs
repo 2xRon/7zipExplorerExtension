@@ -5,11 +5,8 @@ using System.Runtime.InteropServices.Marshalling;
 
 namespace SevenZipMenu;
 
-// IShellItemArray is passed as raw nint (COM pointer) because the
-// [GeneratedComInterface] source generator cannot marshal types from
-// a different source generator (CsWin32). The ExplorerCommandBase
-// wraps these pointers into managed IShellItemArray via ComWrappers.
-
+// IShellItemArray is a raw nint because [GeneratedComInterface] can't marshal
+// CsWin32-generated types; ExplorerCommandBase wraps it with ComWrappers.
 [GeneratedComInterface]
 [Guid("a08ce4d0-fa25-44ab-b57c-c7b1c323e0b9")]
 [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -33,10 +30,8 @@ internal partial interface IExplorerCommand
         [MarshalAs(UnmanagedType.Bool)] bool fOkToBeSlow,
         out EXPCMDSTATE pCmdState);
 
-    // NOTE: The vtable order below MUST match the Windows SDK IExplorerCommand
-    // (shobjidl_core.h): GetState, Invoke, GetFlags, EnumSubCommands. Reordering
-    // these (e.g. moving Invoke last) shifts the vtable slots and silently routes
-    // Explorer's GetFlags/EnumSubCommands calls to the wrong methods.
+    // Method order is the vtable order in shobjidl_core.h; reordering silently
+    // routes Explorer's calls to the wrong methods.
     [PreserveSig]
     int Invoke(nint psiItemArray, nint pbc);
 

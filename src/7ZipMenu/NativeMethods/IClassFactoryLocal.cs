@@ -5,8 +5,7 @@ using System.Runtime.InteropServices.Marshalling;
 
 namespace SevenZipMenu;
 
-// CsWin32's generated IClassFactory is sealed and can't be implemented.
-// Define our own [GeneratedComInterface] version.
+// CsWin32's IClassFactory is sealed and can't be implemented.
 [GeneratedComInterface]
 [Guid("00000001-0000-0000-C000-000000000046")]
 [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

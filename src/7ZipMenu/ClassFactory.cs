@@ -30,7 +30,7 @@ internal partial class SevenZipClassFactory : IClassFactoryLocal
                 return hr;
 
             ppvObject = result;
-            return 0; // S_OK
+            return 0;
         }
         catch (Exception ex)
         {
@@ -38,7 +38,6 @@ internal partial class SevenZipClassFactory : IClassFactoryLocal
         }
     }
 
-    // The module never unloads (see DllExports.DllCanUnloadNow), so there is no
-    // lock count to maintain; just acknowledge the request.
-    public int LockServer(bool fLock) => 0; // S_OK
+    // The module never unloads (see DllCanUnloadNow), so there's no lock count to keep.
+    public int LockServer(bool fLock) => 0;
 }

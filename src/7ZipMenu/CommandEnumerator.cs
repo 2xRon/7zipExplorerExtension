@@ -33,14 +33,11 @@ internal partial class CommandEnumerator : IEnumExplorerCommand
 
     public int Skip(uint celt)
     {
-        // S_OK only if the full celt elements were skipped; S_FALSE if we ran out
-        // first (IEnumXxx::Skip contract). Comparing against the remaining count
-        // avoids conflating "skipped exactly to the end" with "skipped fewer".
         uint remaining = (uint)(_commands.Count - _current);
         if (celt <= remaining)
         {
             _current += (int)celt;
-            return 0; // S_OK
+            return 0;
         }
 
         _current = _commands.Count;
@@ -50,7 +47,7 @@ internal partial class CommandEnumerator : IEnumExplorerCommand
     public int Reset()
     {
         _current = 0;
-        return 0; // S_OK
+        return 0;
     }
 
     public int Clone(out IEnumExplorerCommand? ppEnum)
@@ -60,6 +57,6 @@ internal partial class CommandEnumerator : IEnumExplorerCommand
             clone.AddCommand(cmd);
         clone._current = _current;
         ppEnum = clone;
-        return 0; // S_OK
+        return 0;
     }
 }

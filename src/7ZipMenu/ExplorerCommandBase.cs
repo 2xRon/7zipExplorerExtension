@@ -116,8 +116,6 @@ internal abstract partial class ExplorerCommandBase : IExplorerCommand
         }
     }
 
-    // ---- Utility methods ----
-
     internal static string? GetFirstFilePath(IShellItemArray? psia)
     {
         if (psia is null) return null;
@@ -200,15 +198,11 @@ internal abstract partial class ExplorerCommandBase : IExplorerCommand
             var psi = new ProcessStartInfo
             {
                 FileName = exePath,
-                // The launched program's OWN (trusted) folder - never the archive's
-                // directory, which may be attacker-controlled and would let a planted
-                // DLL be preloaded into 7-Zip.
+                // Not the archive's folder: a DLL planted there could be loaded into 7-Zip.
                 WorkingDirectory = Path.GetDirectoryName(exePath) ?? string.Empty,
                 UseShellExecute = false,
             };
-            // Pass each argument separately so the runtime quotes/escapes it. Building
-            // a single command-line string by hand risks switch/quote injection from
-            // crafted file names; ArgumentList makes that structurally impossible.
+            // ArgumentList quotes each one, so crafted file names can't inject switches.
             foreach (string arg in arguments)
                 psi.ArgumentList.Add(arg);
             Process.Start(psi);

@@ -30,7 +30,7 @@ internal static class DllExports
                 return hr;
 
             *ppv = result;
-            return 0; // S_OK
+            return 0;
         }
         catch (Exception ex)
         {
@@ -38,12 +38,8 @@ internal static class DllExports
         }
     }
 
-    // This is a Native AOT in-process server: the .NET runtime is statically
-    // linked into this DLL and does not support being torn down (its GC and
-    // finalizer threads keep running). Letting the host FreeLibrary us would
-    // unmap a live runtime and crash, so we always report S_FALSE ("do not
-    // unload"). The module stays resident for the host process's lifetime,
-    // which is the standard, safe policy for an in-proc .NET COM server.
+    // The statically linked Native AOT runtime can't be torn down; unloading the DLL
+    // while its GC and finalizer threads run would crash the host.
     [UnmanagedCallersOnly(EntryPoint = "DllCanUnloadNow")]
-    public static int DllCanUnloadNow() => 1; // S_FALSE - never unload
+    public static int DllCanUnloadNow() => 1; // S_FALSE
 }

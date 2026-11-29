@@ -24,34 +24,26 @@ internal partial class SevenZipRootCommand : ExplorerCommandBase
     public override int GetCanonicalName(out Guid pguidCommandName)
     {
         pguidCommandName = CLSID;
-        return 0; // S_OK
+        return 0;
     }
 
     public override int EnumSubCommands(out IEnumExplorerCommand? ppEnum)
     {
         var enumerator = new CommandEnumerator();
-
-        // Group 1: Archive operations
         enumerator.AddCommand(new CmdOpenArchive());
         enumerator.AddCommand(new CmdSeparator());
-
-        // Group 2: Extract operations
         enumerator.AddCommand(new CmdExtractFiles());
         enumerator.AddCommand(new CmdExtractHere());
         enumerator.AddCommand(new CmdExtractToFolder());
         enumerator.AddCommand(new CmdTestArchive());
         enumerator.AddCommand(new CmdSeparator());
-
-        //// Group 3: Compress operations
         enumerator.AddCommand(new CmdAddToArchive());
         enumerator.AddCommand(new CmdCompressAndEmail());
         enumerator.AddCommand(new CmdAddTo7z());
         enumerator.AddCommand(new CmdCompressTo7zEmail());
         enumerator.AddCommand(new CmdAddToZip());
         enumerator.AddCommand(new CmdCompressToZipEmail());
-
         ppEnum = enumerator;
-
-        return 0; // S_OK
+        return 0;
     }
 }

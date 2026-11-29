@@ -15,9 +15,7 @@ if ($pkg) {
     Write-Host "Package '$PackageName' is not installed."
 }
 
-# Remove the dev signing certificate and its machine-wide sideloading trust
-# (added by create-certificate.ps1). Removing from LocalMachine\TrustedPeople
-# needs admin; if not elevated, clean the user store and warn.
+# LocalMachine\TrustedPeople needs admin; without it, clean the user store and warn.
 $CertSubject = "CN=7ZipExplorerExtension"
 Write-Host "Removing development certificate and trust..."
 try {

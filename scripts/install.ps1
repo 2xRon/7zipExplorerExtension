@@ -17,8 +17,6 @@ $StubPath = Join-Path $BuildDir "7ZipMenuStub.exe"
 $MsixPath = Join-Path $BuildDir "7ZipExplorerExtension.msix"
 $SignSubject = "CN=7ZipExplorerExtension"
 
-# --- Validate prerequisites ---
-
 if (-not (Test-Path $DllPath)) {
     Write-Error "7ZipMenu.dll not found at $DllPath. Run build.ps1 first."
     exit 1
@@ -35,19 +33,15 @@ if (-not $cert) {
     exit 1
 }
 
-# --- Prepare sparse package staging directory ---
-
 Write-Host "Preparing package..."
 
-# Git does not preserve empty directories. Recover from older runs that may
-# have created a file at the staging path when the directory was absent.
+# sparse-package isn't tracked, and older versions of this script left a file at that path.
 if (Test-Path $SparseDir -PathType Leaf) {
     Write-Host "Removing invalid sparse-package staging file..."
     Remove-Item $SparseDir -Force
 }
 New-Item -ItemType Directory -Path $SparseDir -Force | Out-Null
 
-# Copy manifest
 Copy-Item (Join-Path $ManifestDir "AppxManifest.xml") $SparseDir -Force
 
 # The manifest names Assets\placeholder.png as every logo, so it must exist.
@@ -56,13 +50,10 @@ New-Item -ItemType Directory -Path $assetsDir -Force | Out-Null
 $logoSource = Join-Path $ProjectRoot "src\Package\Images\Square44x44Logo.png"
 Copy-Item $logoSource (Join-Path $assetsDir "placeholder.png") -Force
 
-# Bundle the actual binaries INSIDE the package so the signed MSIX and its block
-# map cover the executable code. The DLL then loads from the locked WindowsApps
-# location instead of an external, user-writable folder.
+# Bundled rather than referenced externally, so the signature covers them and the
+# DLL loads from WindowsApps instead of a user-writable folder.
 Copy-Item $DllPath $SparseDir -Force
 Copy-Item $StubPath $SparseDir -Force
-
-# --- Find Windows SDK tools ---
 
 $sdkPath = Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots" -Name KitsRoot10 -ErrorAction SilentlyContinue
 if (-not $sdkPath) {
@@ -91,16 +82,12 @@ $signtoolExe = Join-Path $sdkBin "signtool.exe"
 
 Write-Host "Using SDK tools from: $sdkBin"
 
-# --- Remove existing package if installed ---
-
 $existingPkg = Get-AppxPackage -Name "7ZipExplorerExtension" -ErrorAction SilentlyContinue
 if ($existingPkg) {
     Write-Host "Removing existing package..."
     Remove-AppxPackage -Package $existingPkg.PackageFullName
     Start-Sleep -Seconds 2
 }
-
-# --- Build MSIX ---
 
 Write-Host "Building MSIX package..."
 if (Test-Path $MsixPath) { Remove-Item $MsixPath -Force }
@@ -111,16 +98,12 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# --- Sign MSIX ---
-
 Write-Host "Signing package with certificate $($cert.Thumbprint)..."
 & $signtoolExe sign /fd SHA256 /sha1 $($cert.Thumbprint) $MsixPath
 if ($LASTEXITCODE -ne 0) {
     Write-Error "signtool failed with exit code $LASTEXITCODE"
     exit 1
 }
-
-# --- Register sparse package ---
 
 Write-Host "Registering package (binaries bundled in the signed MSIX)..."
 Add-AppxPackage -Path $MsixPath

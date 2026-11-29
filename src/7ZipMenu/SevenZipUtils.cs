@@ -44,9 +44,7 @@ internal static class SevenZipUtils
         s_pathCached = true;
 
         string[] valueNames = ["Path64", "Path"];
-        // HKLM only. HKCU is writable by the (unprivileged) current user, so honoring
-        // it would let same-user malware redirect every menu action to a malicious
-        // 7z*.exe. A real 7-Zip install records its path under HKLM.
+        // Not HKCU: any process running as the user could point it at a fake 7z*.exe.
         RegistryKey[] roots = [Registry.LocalMachine];
 
         foreach (var root in roots)

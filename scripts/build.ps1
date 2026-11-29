@@ -8,10 +8,7 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path $PSScriptRoot -Parent
 $projPath = Join-Path $ProjectRoot "src\7ZipMenu\7ZipMenu.csproj"
 
-# Native AOT linking shells out to vswhere.exe (via the ILCompiler's
-# findvcvarsall.bat) to locate the MSVC linker. vswhere lives in the VS
-# Installer directory, which is not on PATH by default - so a plain-shell
-# build fails with "'vswhere.exe' is not recognized". Put it on PATH here.
+# Native AOT finds the MSVC linker through vswhere.exe, which isn't on PATH outside a Developer shell.
 if (-not (Get-Command vswhere.exe -ErrorAction SilentlyContinue)) {
     $programFilesX86 = ${env:ProgramFiles(x86)}
     $installerDir = if ($programFilesX86) { Join-Path $programFilesX86 "Microsoft Visual Studio\Installer" } else { $null }
@@ -31,9 +28,6 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# Build the stub executable. It is bundled INSIDE the signed MSIX (the manifest's
-# windows.fullTrustApplication entry point) next to 7ZipMenu.dll, so the package
-# signature covers all executable code.
 $stubProj = Join-Path $ProjectRoot "src\7ZipMenuStub\7ZipMenuStub.csproj"
 $buildRelease = Join-Path $ProjectRoot "build\Release"
 Write-Host "Building stub executable (7ZipMenuStub.exe)..."
