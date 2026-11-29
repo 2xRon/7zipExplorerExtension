@@ -34,7 +34,7 @@ Labels use the real names, e.g. `Extract to "project\"` or `Add to "photos.7z"`.
 .\scripts\install.ps1              # as admin: package, sign, register, restart Explorer
 ```
 
-`create-certificate.ps1` makes a self-signed `CN=7ZipExplorerExtension` certificate. The private key stays in `CurrentUser\My` and only the public part is trusted in `LocalMachine\TrustedPeople`; no PFX is written. Running it again replaces the certificate, so reinstall afterwards.
+`create-certificate.ps1` makes a self-signed `CN=7ZipExplorerExtension` certificate. Its non-exportable key lives in `LocalMachine\My`, so only elevated code can sign with it; the public part is trusted in `LocalMachine\TrustedPeople`. Running it again replaces the certificate, so reinstall afterwards. If you set up before the key moved out of `CurrentUser\My`, `install.ps1` will ask you to run it again.
 
 To remove everything, run `.\scripts\uninstall.ps1` as admin.
 

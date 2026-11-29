@@ -26,9 +26,13 @@ if (-not (Test-Path $StubPath)) {
     exit 1
 }
 
-$cert = Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -eq $SignSubject } | Select-Object -First 1
+$cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object { $_.Subject -eq $SignSubject } | Select-Object -First 1
 if (-not $cert) {
-    Write-Error "Signing certificate '$SignSubject' not found in CurrentUser\My. Run create-certificate.ps1 first."
+    if (Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -eq $SignSubject }) {
+        Write-Error "The signing key is in CurrentUser\My, where any program you run can use it. Run create-certificate.ps1 again to move to a protected machine-store key."
+    } else {
+        Write-Error "Signing certificate '$SignSubject' not found in LocalMachine\My. Run create-certificate.ps1 first."
+    }
     exit 1
 }
 
@@ -98,7 +102,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "Signing package with certificate $($cert.Thumbprint)..."
-& $signtoolExe sign /fd SHA256 /sha1 $($cert.Thumbprint) $MsixPath
+& $signtoolExe sign /fd SHA256 /sm /sha1 $($cert.Thumbprint) $MsixPath
 if ($LASTEXITCODE -ne 0) {
     Write-Error "signtool failed with exit code $LASTEXITCODE"
     exit 1

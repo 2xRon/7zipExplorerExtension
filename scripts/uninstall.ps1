@@ -15,13 +15,26 @@ if ($pkg) {
     Write-Host "Package '$PackageName' is not installed."
 }
 
-# LocalMachine\TrustedPeople needs admin; without it, clean the user store and warn.
+# The machine stores need admin; without it, clean the user store and warn.
+# CurrentUser\My only holds a key made by older versions of create-certificate.ps1.
 $CertSubject = "CN=7ZipExplorerExtension"
+
+# Remove-Item -DeleteKey only exists in Windows PowerShell 5.1.
+function Remove-CertAndKey($Cert) {
+    $key = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($Cert)
+    if ($key -is [System.Security.Cryptography.RSACng]) { $key.Key.Delete() }
+    elseif ($key -is [System.Security.Cryptography.RSACryptoServiceProvider]) { $key.PersistKeyInCsp = $false; $key.Clear() }
+    Remove-Item -LiteralPath $Cert.PSPath -Force
+}
+
 Write-Host "Removing development certificate and trust..."
+foreach ($c in @(Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -eq $CertSubject })) {
+    Remove-CertAndKey $c
+}
 try {
-    Get-ChildItem Cert:\CurrentUser\My |
-        Where-Object { $_.Subject -eq $CertSubject } |
-        Remove-Item -Force -ErrorAction SilentlyContinue
+    foreach ($c in @(Get-ChildItem Cert:\LocalMachine\My | Where-Object { $_.Subject -eq $CertSubject })) {
+        Remove-CertAndKey $c
+    }
     $tp = New-Object System.Security.Cryptography.X509Certificates.X509Store("TrustedPeople", "LocalMachine")
     $tp.Open("ReadWrite")
     foreach ($c in @($tp.Certificates)) {
