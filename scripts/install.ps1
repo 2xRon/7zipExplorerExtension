@@ -10,7 +10,6 @@ $ProjectRoot = Split-Path $PSScriptRoot -Parent
 $BuildDir = Join-Path $ProjectRoot "build\Release"
 $SparseDir = Join-Path $ProjectRoot "sparse-package"
 $ManifestDir = Join-Path $ProjectRoot "manifest"
-$ScriptsDir = $PSScriptRoot
 
 $DllPath = Join-Path $BuildDir "7ZipMenu.dll"
 $StubPath = Join-Path $BuildDir "7ZipMenuStub.exe"

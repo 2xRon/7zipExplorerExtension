@@ -1,4 +1,3 @@
-#nullable enable
 using SevenZipMenu.SubCommands;
 using System;
 using System.Runtime.InteropServices;
